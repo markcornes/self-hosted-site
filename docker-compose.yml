@@ -1,0 +1,74 @@
+version: "3.9"
+
+services:
+  ###########################################################
+  # FRONTEND (React built → served by Nginx)
+  ###########################################################
+  frontend:
+    build: ./frontend
+    container_name: react_frontend
+    labels:
+      - "traefik.enable=true"
+
+      # Router
+      - "traefik.http.routers.frontend.rule=Host(`site.mcornes.com`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      # Service
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+    ports:
+      - "8083:80"
+    networks:
+      - traefik
+    depends_on:
+      - backend
+
+  ###########################################################
+  # BACKEND (Flask + Gunicorn)
+  ###########################################################
+  backend:
+    build: ./backend
+    container_name: flask_backend
+    expose:
+      - "5000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db:5432/mydb
+    labels:
+      - "traefik.enable=true"
+
+      # API Router
+      - "traefik.http.routers.backend.rule=Host(`site-api.mcornes.com`)"
+      - "traefik.http.routers.backend.entrypoints=web"
+      # Backend service
+      - "traefik.http.services.backend.loadbalancer.server.port=5000"
+
+    networks:
+      - traefik
+      - default
+    depends_on:
+      - db
+
+  ###########################################################
+  # DATABASE (PostgreSQL)
+  ###########################################################
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mydb
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - default
+
+###########################################################
+# NETWORKS + VOLUMES
+###########################################################
+networks:
+  traefik:
+    external: true
+
+volumes:
+  db_data:
