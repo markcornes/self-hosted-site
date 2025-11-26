@@ -10,9 +10,12 @@ jobs:
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-
+    - name: Compose down old containers
+      run:
+         docker compose down
+    - name: Docker compose pulling
+      run:
+        docker compose pull
     - name: Build and start containers
       run: |
-        docker compose down
-        docker compose pull
         docker compose up -d --build --remove-orphans
