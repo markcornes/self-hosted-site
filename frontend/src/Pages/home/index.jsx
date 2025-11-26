@@ -27,7 +27,7 @@ function MakeTitle() {
         }}
         >
             <div className="HomeTitle">
-                <h1>...mark cornes...</h1>
+                <h1>...mark cornes... 2.0</h1>
             </div>
             <div className="Links">
                 <a href='https://github.com/markcornes'><FaGithub size={30} className="LinksItem GithubIcon"/></a>
